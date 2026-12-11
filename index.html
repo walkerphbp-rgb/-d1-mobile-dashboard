@@ -2,278 +2,220 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>D1 Mobile Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Community Directory — Admin Viewer</title>
   <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #2f81f7;
-      --ok: #3fb950;
-      --err: #f85149;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 12px;
-      line-height: 1.4;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      position: sticky;
-      top: 8px;
-      z-index: 10;
-    }
-    .status-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-    .led {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--err);
-      box-shadow: 0 0 6px var(--err);
-      transition: background 0.2s, box-shadow 0.2s;
-    }
-    .led.online {
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-    }
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-    button {
-      background: #21262d;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-    #drawer {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    #drawer.open { display: block; }
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      margin-top: 10px;
-    }
-    label:first-child { margin-top: 0; }
-    input {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.9rem;
-    }
-    .drawer-btns {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .cards {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .row-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .kv {
-      display: grid;
-      grid-template-columns: 105px 1fr;
-      gap: 6px;
-      padding: 4px 0;
-      border-bottom: 1px solid #21262d;
-      font-size: 0.88rem;
-      word-break: break-word;
-    }
-    .kv:last-child { border-bottom: none; }
-    .k { color: var(--muted); font-weight: 500; }
-    .v { color: var(--text); }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 32px 12px;
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-    }
+    :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#9da7b3; --blue:#2f81f7; --red:#f85149; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:14px; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { max-width:900px; margin:0 auto; }
+    header,.panel,.record { background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+    header { padding:15px; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    h1 { font-size:1.15rem; margin:0; } h2 { font-size:1rem; margin:0 0 12px; }
+    p { color:var(--muted); margin:6px 0 0; }
+    .panel { padding:16px; margin-bottom:14px; }
+    label { display:block; color:var(--muted); font-size:.88rem; margin:10px 0 5px; }
+    input { width:100%; border:1px solid var(--line); background:var(--bg); color:var(--text); border-radius:8px; padding:12px; font:inherit; }
+    button { border:1px solid var(--line); border-radius:8px; padding:10px 14px; color:var(--text); background:#21262d; font:inherit; font-weight:600; cursor:pointer; }
+    button.primary { background:var(--blue); border-color:var(--blue); color:white; }
+    button:disabled { opacity:.55; cursor:wait; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .status { padding:10px 12px; border-radius:8px; background:#21262d; color:var(--muted); margin:12px 0; overflow-wrap:anywhere; }
+    .status.error { color:#ffb4ae; border:1px solid #6e2826; }
+    .status.good { color:#9be9a8; border:1px solid #245b32; }
+    .hidden { display:none !important; }
+    .summary { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:.9rem; margin:10px 2px; }
+    .records { display:grid; gap:12px; }
+    .record { padding:14px; min-width:0; }
+    .record h2 { margin-bottom:4px; overflow-wrap:anywhere; }
+    .record time { color:var(--muted); font-size:.82rem; }
+    details { margin-top:12px; }
+    summary { color:#8cbcff; cursor:pointer; font-weight:600; }
+    dl { display:grid; grid-template-columns:minmax(105px, .35fr) 1fr; gap:7px 12px; margin:12px 0 0; }
+    dt { color:var(--muted); overflow-wrap:anywhere; } dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .notice { font-size:.85rem; }
+    @media(max-width:480px) { body { padding:9px; } header { align-items:flex-start; } dl { grid-template-columns:1fr; gap:2px; } dd { margin-bottom:9px; } }
   </style>
 </head>
 <body>
-
+<main>
   <header>
-    <div class="status-wrap">
-      <span id="led" class="led" title="Connection Status"></span>
-      <span>D1 Dashboard</span>
+    <div>
+      <h1>Community Directory</h1>
+      <p>Administrator · Read-only submissions</p>
     </div>
-    <div class="header-actions">
-      <button onclick="loadRows()" title="Refresh">↻</button>
-      <button onclick="toggleDrawer()" aria-label="Settings">☰</button>
-    </div>
+    <button id="logoutBtn" class="hidden" type="button">Sign out</button>
   </header>
 
-  <section id="drawer">
-    <label for="workerUrl">Worker Endpoint URL</label>
-    <input id="workerUrl" type="url" placeholder="https://your-worker.your-sub.workers.dev/entries" />
-
-    <label for="apiToken">Bearer Token</label>
-    <input id="apiToken" type="password" placeholder="Paste API_TOKEN" />
-
-    <div class="drawer-btns">
-      <button class="primary" onclick="saveSettings()">Save & Fetch</button>
-      <button onclick="toggleDrawer()">Close</button>
-    </div>
+  <section id="loginPanel" class="panel">
+    <h2>Administrator sign-in</h2>
+    <p>Sign in to view submitted community profiles. Your password is sent only to the protected Worker login endpoint and is not saved by this page.</p>
+    <form id="loginForm">
+      <label for="password">Administrator password</label>
+      <input id="password" type="password" autocomplete="current-password" required minlength="16" />
+      <div class="actions"><button id="loginBtn" class="primary" type="submit">Sign in</button></div>
+    </form>
+    <div id="loginStatus" class="status" role="status" aria-live="polite">Not signed in.</div>
   </section>
 
-  <div class="meta">
-    <span id="statusText">Not connected</span>
-    <span id="rowCount">0 rows</span>
-  </div>
+  <section id="dataPanel" class="hidden">
+    <div class="panel">
+      <h2>Submitted profiles</h2>
+      <p class="notice">View-only. This dashboard cannot edit, approve, reject or delete submissions. The session expires after 15 minutes.</p>
+      <div class="actions"><button id="refreshBtn" class="primary" type="button">Refresh records</button></div>
+      <div id="dataStatus" class="status" role="status" aria-live="polite">Waiting for first refresh.</div>
+      <div class="summary"><span id="count">0 records</span><span id="updated">No live data loaded</span></div>
+    </div>
+    <div id="records" class="records"></div>
+  </section>
+</main>
 
-  <main id="list" class="cards">
-    <div class="empty">Tap <strong>☰</strong> to enter your Worker URL and Bearer token.</div>
-  </main>
+<script>
+(() => {
+  "use strict";
+  const API = "https://community-directory-marketing-services.walkerp-hbp.workers.dev";
+  let sessionToken = null;
+  let expiryTimer = null;
+  const $ = (id) => document.getElementById(id);
+  const loginPanel = $("loginPanel");
+  const dataPanel = $("dataPanel");
+  const loginStatus = $("loginStatus");
+  const dataStatus = $("dataStatus");
 
-  <script>
-    const KEY_URL = "d1_dash_url";
-    const KEY_TOKEN = "d1_dash_token";
-    const KEY_CACHE = "d1_dash_cache";
+  function status(el, message, kind) {
+    el.textContent = message;
+    el.className = "status" + (kind ? " " + kind : "");
+  }
 
-    const ledEl = document.getElementById("led");
-    const statusEl = document.getElementById("statusText");
-    const countEl = document.getElementById("rowCount");
-    const listEl = document.getElementById("list");
-    const drawerEl = document.getElementById("drawer");
-    const urlInput = document.getElementById("workerUrl");
-    const tokenInput = document.getElementById("apiToken");
+  function clearSession(message) {
+    sessionToken = null;
+    if (expiryTimer) clearTimeout(expiryTimer);
+    expiryTimer = null;
+    loginPanel.classList.remove("hidden");
+    dataPanel.classList.add("hidden");
+    $("logoutBtn").classList.add("hidden");
+    $("password").value = "";
+    $("records").replaceChildren();
+    $("count").textContent = "0 records";
+    $("updated").textContent = "No live data loaded";
+    status(loginStatus, message || "Signed out.", "");
+  }
 
-    function toggleDrawer() {
-      drawerEl.classList.toggle("open");
+  async function request(path, options = {}) {
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (sessionToken) headers.Authorization = "Bearer " + sessionToken;
+    const response = await fetch(API + path, { ...options, headers, cache: "no-store" });
+    let body = {};
+    try { body = await response.json(); } catch (_) {}
+    if (!response.ok || !body.ok) {
+      const error = new Error(body.error || "Request failed (HTTP " + response.status + ").");
+      error.status = response.status;
+      throw error;
     }
+    return body;
+  }
 
-    function setLed(online, msg) {
-      ledEl.classList.toggle("online", online);
-      statusEl.textContent = msg;
+  $("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("loginBtn");
+    const password = $("password").value;
+    button.disabled = true;
+    status(loginStatus, "Signing in…", "");
+    try {
+      const result = await request("/api/admin/login", {
+        method: "POST",
+        body: JSON.stringify({ password })
+      });
+      sessionToken = result.token;
+      $("password").value = "";
+      loginPanel.classList.add("hidden");
+      dataPanel.classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      expiryTimer = setTimeout(() => clearSession("Session expired. Please sign in again."), result.expires_in * 1000);
+      await loadRecords();
+    } catch (error) {
+      status(loginStatus, error.message, "error");
+    } finally {
+      button.disabled = false;
     }
+  });
 
-    function escapeHtml(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+  function prettyValue(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    if (Array.isArray(value)) return value.length ? value.join(", ") : "—";
+    if (typeof value === "object") return JSON.stringify(value, null, 2);
+    return String(value);
+  }
+
+  function addField(dl, key, value) {
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = key.replace(/_/g, " ");
+    dd.textContent = prettyValue(value);
+    dl.append(dt, dd);
+  }
+
+  function renderRecords(rows) {
+    const container = $("records");
+    container.replaceChildren();
+    for (const row of rows) {
+      const article = document.createElement("article");
+      article.className = "record";
+      const heading = document.createElement("h2");
+      heading.textContent = row.entity_name || "Unnamed submission";
+      const time = document.createElement("time");
+      time.textContent = row.created_at ? new Date(row.created_at).toLocaleString() : "Date unavailable";
+      article.append(heading, time);
+
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "View submitted details";
+      const dl = document.createElement("dl");
+      addField(dl, "Submission ID", row.id);
+      addField(dl, "Notification status", row.notification_status);
+      const profile = row.profile && typeof row.profile === "object" ? row.profile : {};
+      for (const [key, value] of Object.entries(profile)) addField(dl, key, value);
+      details.append(summary, dl);
+      article.append(details);
+      container.append(article);
     }
+    if (!rows.length) {
+      const empty = document.createElement("div");
+      empty.className = "panel";
+      empty.textContent = "No submissions have been returned.";
+      container.append(empty);
+    }
+    $("count").textContent = rows.length + (rows.length === 1 ? " record" : " records");
+  }
 
-    function renderRows(rows) {
-      countEl.textContent = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
-      if (!rows.length) {
-        listEl.innerHTML = `<div class="empty">Query succeeded, but 0 rows were returned.</div>`;
-        return;
+  async function loadRecords() {
+    if (!sessionToken) return;
+    const button = $("refreshBtn");
+    button.disabled = true;
+    status(dataStatus, "Loading live records…", "");
+    $("updated").textContent = "Refresh in progress";
+    try {
+      const result = await request("/api/admin/profile-submissions", { method: "GET" });
+      renderRecords(result.rows || []);
+      status(dataStatus, result.has_more ? "Live data loaded. Showing the latest " + result.count + " records; more records exist." : "Live data loaded successfully.", "good");
+      $("updated").textContent = "Updated " + new Date().toLocaleString();
+    } catch (error) {
+      if (error.status === 401) {
+        clearSession("Your Administrator session expired. Please sign in again.");
+      } else {
+        status(dataStatus, "Live refresh failed: " + error.message + " No cached records are displayed.", "error");
+        $("updated").textContent = "Live data unavailable";
       }
-
-      listEl.innerHTML = rows.map(row => {
-        const fields = Object.entries(row).map(([k, v]) => `
-          <div class="kv">
-            <div class="k">${escapeHtml(k)}</div>
-            <div class="v">${escapeHtml(typeof v === "object" && v !== null ? JSON.stringify(v) : v)}</div>
-          </div>
-        `).join("");
-        return `<article class="row-card">${fields}</article>`;
-      }).join("");
+    } finally {
+      button.disabled = false;
     }
+  }
 
-    function saveSettings() {
-      localStorage.setItem(KEY_URL, urlInput.value.trim());
-      localStorage.setItem(KEY_TOKEN, tokenInput.value.trim());
-      drawerEl.classList.remove("open");
-      loadRows();
-    }
-
-    async function loadRows() {
-      const url = localStorage.getItem(KEY_URL) || "";
-      const token = localStorage.getItem(KEY_TOKEN) || "";
-
-      if (!url || !token) {
-        setLed(false, "Missing URL or token");
-        drawerEl.classList.add("open");
-        return;
-      }
-
-      statusEl.textContent = "Fetching...";
-      try {
-        const res = await fetch(url, {
-          headers: { "Authorization": `Bearer ${token}` }
-        });
-
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-
-        localStorage.setItem(KEY_CACHE, JSON.stringify(data.rows));
-        setLed(true, `Live · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
-        renderRows(data.rows);
-      } catch (err) {
-        setLed(false, `Offline / Error: ${err.message}`);
-        const cached = localStorage.getItem(KEY_CACHE);
-        if (cached) {
-          renderRows(JSON.parse(cached));
-          statusEl.textContent += " (showing cached)";
-        }
-      }
-    }
-
-    // Boot
-    urlInput.value = localStorage.getItem(KEY_URL) || "";
-    tokenInput.value = localStorage.getItem(KEY_TOKEN) || "";
-    const cached = localStorage.getItem(KEY_CACHE);
-    if (cached) renderRows(JSON.parse(cached));
-    loadRows();
-  </script>
+  $("refreshBtn").addEventListener("click", loadRecords);
+  $("logoutBtn").addEventListener("click", () => clearSession("Signed out."));
+  window.addEventListener("pagehide", () => { sessionToken = null; });
+})();
+</script>
 </body>
 </html>
