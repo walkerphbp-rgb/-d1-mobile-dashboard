@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>D1 Mobile Viewer</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --ok: #3fb950;
+      --err: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+    }
+    .status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .led {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--err);
+      box-shadow: 0 0 6px var(--err);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .led.online {
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    #drawer {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    #drawer.open { display: block; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+    label:first-child { margin-top: 0; }
+    input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+    }
+    .drawer-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1px solid #21262d;
+      font-size: 0.88rem;
+      word-break: break-word;
+    }
+    .kv:last-child { border-bottom: none; }
+    .k { color: var(--muted); font-weight: 500; }
+    .v { color: var(--text); }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="status-wrap">
+      <span id="led" class="led" title="Connection Status"></span>
+      <span>D1 Dashboard</span>
+    </div>
+    <div class="header-actions">
+      <button onclick="loadRows()" title="Refresh">↻</button>
+      <button onclick="toggleDrawer()" aria-label="Settings">☰</button>
+    </div>
+  </header>
+
+  <section id="drawer">
+    <label for="workerUrl">Worker Endpoint URL</label>
+    <input id="workerUrl" type="url" placeholder="https://your-worker.your-sub.workers.dev/entries" />
+
+    <label for="apiToken">Bearer Token</label>
+    <input id="apiToken" type="password" placeholder="Paste API_TOKEN" />
+
+    <div class="drawer-btns">
+      <button class="primary" onclick="saveSettings()">Save & Fetch</button>
+      <button onclick="toggleDrawer()">Close</button>
+    </div>
+  </section>
+
+  <div class="meta">
+    <span id="statusText">Not connected</span>
+    <span id="rowCount">0 rows</span>
+  </div>
+
+  <main id="list" class="cards">
+    <div class="empty">Tap <strong>☰</strong> to enter your Worker URL and Bearer token.</div>
+  </main>
+
+  <script>
+    const KEY_URL = "d1_dash_url";
+    const KEY_TOKEN = "d1_dash_token";
+    const KEY_CACHE = "d1_dash_cache";
+
+    const ledEl = document.getElementById("led");
+    const statusEl = document.getElementById("statusText");
+    const countEl = document.getElementById("rowCount");
+    const listEl = document.getElementById("list");
+    const drawerEl = document.getElementById("drawer");
+    const urlInput = document.getElementById("workerUrl");
+    const tokenInput = document.getElementById("apiToken");
+
+    function toggleDrawer() {
+      drawerEl.classList.toggle("open");
+    }
+
+    function setLed(online, msg) {
+      ledEl.classList.toggle("online", online);
+      statusEl.textContent = msg;
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderRows(rows) {
+      countEl.textContent = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="empty">Query succeeded, but 0 rows were returned.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(row => {
+        const fields = Object.entries(row).map(([k, v]) => `
+          <div class="kv">
+            <div class="k">${escapeHtml(k)}</div>
+            <div class="v">${escapeHtml(typeof v === "object" && v !== null ? JSON.stringify(v) : v)}</div>
+          </div>
+        `).join("");
+        return `<article class="row-card">${fields}</article>`;
+      }).join("");
+    }
+
+    function saveSettings() {
+      localStorage.setItem(KEY_URL, urlInput.value.trim());
+      localStorage.setItem(KEY_TOKEN, tokenInput.value.trim());
+      drawerEl.classList.remove("open");
+      loadRows();
+    }
+
+    async function loadRows() {
+      const url = localStorage.getItem(KEY_URL) || "";
+      const token = localStorage.getItem(KEY_TOKEN) || "";
+
+      if (!url || !token) {
+        setLed(false, "Missing URL or token");
+        drawerEl.classList.add("open");
+        return;
+      }
+
+      statusEl.textContent = "Fetching...";
+      try {
+        const res = await fetch(url, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        localStorage.setItem(KEY_CACHE, JSON.stringify(data.rows));
+        setLed(true, `Live · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+        renderRows(data.rows);
+      } catch (err) {
+        setLed(false, `Offline / Error: ${err.message}`);
+        const cached = localStorage.getItem(KEY_CACHE);
+        if (cached) {
+          renderRows(JSON.parse(cached));
+          statusEl.textContent += " (showing cached)";
+        }
+      }
+    }
+
+    // Boot
+    urlInput.value = localStorage.getItem(KEY_URL) || "";
+    tokenInput.value = localStorage.getItem(KEY_TOKEN) || "";
+    const cached = localStorage.getItem(KEY_CACHE);
+    if (cached) renderRows(JSON.parse(cached));
+    loadRows();
+  </script>
+</body>
+</html>
