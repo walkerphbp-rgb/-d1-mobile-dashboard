@@ -127,6 +127,9 @@
         method: "POST",
         body: JSON.stringify({ password })
       });
+      if (typeof result.token !== "string" || !Number.isInteger(result.expires_in) || result.expires_in < 1 || result.expires_in > 900) {
+        throw new Error("The Worker returned an invalid Administrator session.");
+      }
       sessionToken = result.token;
       $("password").value = "";
       loginPanel.classList.add("hidden");
@@ -191,16 +194,20 @@
 
   async function loadRecords() {
     if (!sessionToken) return;
+    const tokenAtStart = sessionToken;
     const button = $("refreshBtn");
     button.disabled = true;
     status(dataStatus, "Loading live records…", "");
     $("updated").textContent = "Refresh in progress";
     try {
       const result = await request("/api/admin/profile-submissions", { method: "GET" });
-      renderRecords(result.rows || []);
+      if (sessionToken !== tokenAtStart) return;
+      if (!Array.isArray(result.rows)) throw new Error("The Worker returned an invalid records response.");
+      renderRecords(result.rows);
       status(dataStatus, result.has_more ? "Live data loaded. Showing the latest " + result.count + " records; more records exist." : "Live data loaded successfully.", "good");
       $("updated").textContent = "Updated " + new Date().toLocaleString();
     } catch (error) {
+      if (sessionToken !== tokenAtStart) return;
       if (error.status === 401) {
         clearSession("Your Administrator session expired. Please sign in again.");
       } else {
