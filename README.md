@@ -11,6 +11,7 @@ Mobile-first, read-only Administrator interface for the Community Directory subm
 - Submissions are rendered as text, with expandable profile details.
 - No edit, approve, reject, or delete controls exist.
 - No cached submissions are shown after a failed refresh; live-data status is explicit.
+- On startup, removes legacy `d1_dash_url`, `d1_dash_token`, and `d1_dash_cache` entries from browser local storage.
 
 ## Render static-site settings
 
