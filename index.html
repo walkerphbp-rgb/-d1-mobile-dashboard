@@ -222,7 +222,9 @@
       } else {
         $("records").replaceChildren();
         $("count").textContent = "0 records";
-        status(dataStatus, "Live refresh failed: " + error.message + " Displayed records have been cleared.", "error");
+        const detail = String(error.message || "Request failed").trim();
+        const punctuatedDetail = /[.!?]$/.test(detail) ? detail : detail + ".";
+        status(dataStatus, "Live refresh failed: " + punctuatedDetail + " Displayed records have been cleared.", "error");
         $("updated").textContent = "Live data unavailable";
       }
     } finally {
@@ -233,6 +235,9 @@
   $("refreshBtn").addEventListener("click", loadRecords);
   $("logoutBtn").addEventListener("click", () => clearSession("Signed out."));
   window.addEventListener("pagehide", () => { sessionToken = null; });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) clearSession("Page restored. Please sign in again.");
+  });
 })();
 </script>
 </body>
