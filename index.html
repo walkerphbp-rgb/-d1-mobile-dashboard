@@ -74,6 +74,15 @@
 <script>
 (() => {
   "use strict";
+
+  // Remove credentials and cached records left by the legacy dashboard.
+  try {
+    for (const key of ["d1_dash_url", "d1_dash_token", "d1_dash_cache"]) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage may be unavailable; the new dashboard does not depend on it.
+  }
   const API = "https://community-directory-marketing-services.walkerp-hbp.workers.dev";
   let sessionToken = null;
   let expiryTimer = null;
