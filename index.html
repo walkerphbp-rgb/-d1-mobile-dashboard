@@ -1,279 +1,257 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>D1 Mobile Viewer</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #2f81f7;
-      --ok: #3fb950;
-      --err: #f85149;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 12px;
-      line-height: 1.4;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      position: sticky;
-      top: 8px;
-      z-index: 10;
-    }
-    .status-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-    .led {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--err);
-      box-shadow: 0 0 6px var(--err);
-      transition: background 0.2s, box-shadow 0.2s;
-    }
-    .led.online {
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-    }
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-    button {
-      background: #21262d;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-    #drawer {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    #drawer.open { display: block; }
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      margin-top: 10px;
-    }
-    label:first-child { margin-top: 0; }
-    input {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.9rem;
-    }
-    .drawer-btns {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .cards {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .row-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .kv {
-      display: grid;
-      grid-template-columns: 105px 1fr;
-      gap: 6px;
-      padding: 4px 0;
-      border-bottom: 1px solid #21262d;
-      font-size: 0.88rem;
-      word-break: break-word;
-    }
-    .kv:last-child { border-bottom: none; }
-    .k { color: var(--muted); font-weight: 500; }
-    .v { color: var(--text); }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 32px 12px;
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Directory — Business Profile Builder</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--accent:#0f766e;--dark:#115e59;--text:#0f172a;--muted:#475569;--border:#cbd5e1}
+*{box-sizing:border-box}body{margin:0;padding:16px;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:760px;margin:auto;padding:20px;background:var(--card);border-radius:12px;box-shadow:0 2px 12px #0f172a12}
+h1{font-size:1.4rem;color:var(--dark);margin:0 0 6px}.intro{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+fieldset{border:1px solid var(--border);border-radius:8px;padding:16px;margin:0 0 18px}legend{font-weight:700;color:var(--dark);padding:0 7px}
+.field{margin:0 0 14px}label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}.hint{display:block;color:var(--muted);font-size:.8rem;margin:0 0 5px}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:11px;border:1px solid var(--border);border-radius:6px;font:inherit;background:#fff}
+textarea{min-height:82px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.check{display:flex;align-items:flex-start;gap:8px;font-weight:400}.check input{margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}button{border:0;border-radius:7px;padding:12px 17px;font:600  .95rem system-ui;cursor:pointer}
+.primary{background:var(--accent);color:#fff}.secondary{background:#e2e8f0;color:var(--text)}button:disabled{opacity:.6;cursor:wait}
+#status{display:none;margin-top:16px;padding:13px;border-radius:8px;font-weight:600;white-space:pre-wrap}.ok{display:block!important;background:#dcfce7;color:#166534}.warn{display:block!important;background:#fef3c7;color:#92400e}.err{display:block!important;background:#fee2e2;color:#991b1b}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:580px){main{padding:15px}.grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
+<main>
+<h1>Community Directory Business Profile Builder</h1>
+<p class="intro">Describe your business, service, creative project or community organisation. Your four-file Markdown ZIP is generated on this device. Online submission is a separate step and is sent to the private directory review process. Do not enter payment details or sensitive identity information.</p>
+<form id="entityForm">
+<div class="hp" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></div>
+<fieldset><legend>1. Business identity and reach</legend>
+<div class="grid">
+<div class="field"><label for="entity_name">Business / Entity Name *</label><input id="entity_name" name="entity_name" required maxlength="200" placeholder="e.g. Jozi Rapid Plumbing"></div>
+<div class="field"><label for="entity_type">Entity Type *</label><select id="entity_type" name="entity_type" required><option value="">Select type...</option><option>Local Service / Trade Business</option><option>Events / Hospitality / Creative</option><option>Retail / Product Brand</option><option>Consultant / Freelancer / Agency</option><option>Hobbyist / Maker / Personal Project</option><option>Community / Non-Profit / Club</option><option>Other</option></select></div>
+<div class="field"><label for="niche">Primary Category / Niche *</label><input id="niche" name="niche" required maxlength="500"></div>
+<div class="field"><label for="location_reach">Base Location and Service / Audience Reach *</label><input id="location_reach" name="location_reach" required maxlength="500" placeholder="e.g. Pretoria East, 50 km radius"></div>
+</div>
+<div class="field"><label for="tagline">One-line Positioning Statement *</label><span class="hint">Who you help, what you do and the result you provide.</span><input id="tagline" name="tagline" required maxlength="1000"></div>
+<div class="field"><label for="story">Story and Background *</label><textarea id="story" name="story" required maxlength="4000"></textarea></div>
+<div class="grid">
+<div class="field"><label for="public_contact">Public Contact (Phone / WhatsApp / Email) *</label><input id="public_contact" name="public_contact" required maxlength="1000"></div>
+<div class="field"><label for="social_handles">Website and Social Handles</label><input id="social_handles" name="social_handles" maxlength="2000"></div>
+</div>
+</fieldset>
+<fieldset><legend>2. Offerings and proof</legend>
+<div class="field"><label for="offerings">Core Services, Products or Activities *</label><span class="hint">List the main offerings, one per line.</span><textarea id="offerings" name="offerings" required maxlength="4000"></textarea></div>
+<div class="field"><label for="usp">What Makes You Different? (USP) *</label><textarea id="usp" name="usp" required maxlength="4000"></textarea></div>
+<div class="field"><label for="proof_highlights">Notable Projects, Highlights or Credentials</label><textarea id="proof_highlights" name="proof_highlights" maxlength="4000"></textarea></div>
+</fieldset>
+<fieldset><legend>3. Audience and marketing brief</legend>
+<div class="grid">
+<div class="field"><label for="target_audience">Ideal Audience / Customer *</label><input id="target_audience" name="target_audience" required maxlength="1000"></div>
+<div class="field"><label for="primary_cta">Primary Goal / Call to Action *</label><input id="primary_cta" name="primary_cta" required maxlength="1000"></div>
+</div>
+<div class="field"><label for="pain_points">Top Problems You Solve or Value You Bring *</label><textarea id="pain_points" name="pain_points" required maxlength="4000"></textarea></div>
+<div class="field"><label>Brand Voice and Personality</label><div class="checks">
+<label class="check"><input type="checkbox" name="voice" value="Practical &amp; no-nonsense">Practical &amp; no-nonsense</label>
+<label class="check"><input type="checkbox" name="voice" value="Warm &amp; community-focused">Warm &amp; community-focused</label>
+<label class="check"><input type="checkbox" name="voice" value="Expert &amp; authoritative">Expert &amp; authoritative</label>
+<label class="check"><input type="checkbox" name="voice" value="Energetic &amp; entertaining">Energetic &amp; entertaining</label>
+<label class="check"><input type="checkbox" name="voice" value="Behind-the-scenes / maker">Behind-the-scenes / maker</label>
+<label class="check"><input type="checkbox" name="voice" value="Luxury / polished">Luxury / polished</label>
+</div></div>
+<div class="field"><label>Target Channels for Content</label><div class="checks">
+<label class="check"><input type="checkbox" name="channels" value="Facebook (posts, local groups, ads)">Facebook</label>
+<label class="check"><input type="checkbox" name="channels" value="TikTok (short-form video hooks &amp; scripts)">TikTok</label>
+<label class="check"><input type="checkbox" name="channels" value="Instagram Reels / Stories">Instagram</label>
+<label class="check"><input type="checkbox" name="channels" value="WhatsApp Status / Broadcasts">WhatsApp</label>
+<label class="check"><input type="checkbox" name="channels" value="YouTube Shorts / Long-form">YouTube</label>
+<label class="check"><input type="checkbox" name="channels" value="Website / Directory / Proposal Docs">Website / Directory</label>
+</div></div>
+<div class="field"><label for="guardrails">Guardrails and Content Rules (Optional)</label><textarea id="guardrails" name="guardrails" maxlength="4000"></textarea></div>
+</fieldset>
+<div class="field"><label class="check"><input type="checkbox" name="consent" value="Confirmed" required><span>I confirm these details are accurate and consent to submitting this profile for directory review and generating my local Markdown ZIP package. *</span></label></div>
+<div class="actions"><button class="primary" id="submitBtn" type="submit">Download ZIP and Submit Profile</button><button class="secondary" id="zipBtn" type="button">Download ZIP Only</button></div>
+</form>
+<div id="status" role="status" aria-live="polite"></div>
+</main>
+<script>
+"use strict";
 
-  <header>
-    <div class="status-wrap">
-      <span id="led" class="led" title="Connection Status"></span>
-      <span>D1 Dashboard</span>
-    </div>
-    <div class="header-actions">
-      <button onclick="loadRows()" title="Refresh">↻</button>
-      <button onclick="toggleDrawer()" aria-label="Settings">☰</button>
-    </div>
-  </header>
+/*
+ * Configure this after review. Paste the complete Apps Script Web App URL,
+ * including /exec. Do not paste the private Google Sheet URL here.
+ */
+const SUBMISSION_ENDPOINT = "https://script.google.com/macros/s/AKfycbz8gCfnVr_RPbQZ_1zhAd5MM1XvO5kxuDfgpOc16dqVdNPI1bSo-WYhM6X5UiWRxIhy/exec";
 
-  <section id="drawer">
-    <label for="workerUrl">Worker Endpoint URL</label>
-    <input id="workerUrl" type="url" placeholder="https://your-worker.your-sub.workers.dev/entries" />
+const $ = (id) => document.getElementById(id);
+const form = $("entityForm");
+const statusBox = $("status");
 
-    <label for="apiToken">Bearer Token</label>
-    <input id="apiToken" type="password" placeholder="Paste API_TOKEN" />
+function slugify(value) {
+  return (value || "entity").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "entity";
+}
+function yamlQuote(value) {
+  return JSON.stringify(String(value || "").replace(/\r\n?/g, "\n"));
+}
+function checkedValues(name) {
+  return [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((item) => item.value);
+}
+function readProfile() {
+  const data = new FormData(form);
+  return {
+    entity_name: String(data.get("entity_name") || "").trim(),
+    entity_type: String(data.get("entity_type") || "").trim(),
+    niche: String(data.get("niche") || "").trim(),
+    location_reach: String(data.get("location_reach") || "").trim(),
+    tagline: String(data.get("tagline") || "").trim(),
+    story: String(data.get("story") || "").trim(),
+    public_contact: String(data.get("public_contact") || "").trim(),
+    social_handles: String(data.get("social_handles") || "").trim(),
+    offerings: String(data.get("offerings") || "").trim(),
+    usp: String(data.get("usp") || "").trim(),
+    proof_highlights: String(data.get("proof_highlights") || "").trim(),
+    target_audience: String(data.get("target_audience") || "").trim(),
+    primary_cta: String(data.get("primary_cta") || "").trim(),
+    pain_points: String(data.get("pain_points") || "").trim(),
+    voice: checkedValues("voice"),
+    channels: checkedValues("channels"),
+    guardrails: String(data.get("guardrails") || "").trim(),
+    consent: data.get("consent") === "Confirmed",
+    "bot-field": String(data.get("bot-field") || "")
+  };
+}
+function buildMarkdown(profile) {
+  const name = profile.entity_name;
+  const date = new Date().toISOString().slice(0, 10);
+  const voice = profile.voice.length ? profile.voice : ["Authentic, clear, and helpful"];
+  const channels = profile.channels.length ? profile.channels : ["General social media"];
+  const index = `---\nschema: icm-universal-entity-v1\nentity_name: ${yamlQuote(name)}\nentity_type: ${yamlQuote(profile.entity_type)}\nniche: ${yamlQuote(profile.niche)}\nlocation_reach: ${yamlQuote(profile.location_reach)}\nprimary_cta: ${yamlQuote(profile.primary_cta)}\nupdated: ${yamlQuote(date)}\n---\n\n# ${name} — AI Agent Context Index\n\n- **Type & Niche:** ${profile.entity_type} — ${profile.niche}\n- **Positioning:** ${profile.tagline}\n- **Location / Reach:** ${profile.location_reach}\n- **Public Contact:** ${profile.public_contact}\n- **Primary Call-to-Action:** ${profile.primary_cta}\n\n## Repository Context Map\n- \`01_entity_profile.md\` — Identity, background and contact details\n- \`02_offerings_and_proof.md\` — Offerings, differentiators and evidence\n- \`03_marketing_and_voice.md\` — Audience, channels, tone and guardrails\n`;
+  const entity = `---\nentity_name: ${yamlQuote(name)}\nentity_type: ${yamlQuote(profile.entity_type)}\nniche: ${yamlQuote(profile.niche)}\nlocation_reach: ${yamlQuote(profile.location_reach)}\n---\n\n# ${name} — Entity Profile\n\n## Positioning\n${profile.tagline}\n\n## Background & Story\n${profile.story}\n\n## Contact & Channels\n- **Public Contact:** ${profile.public_contact}\n- **Web & Social Handles:** ${profile.social_handles || "Not specified"}\n- **Base & Reach:** ${profile.location_reach}\n`;
+  const offerings = `---\nentity_name: ${yamlQuote(name)}\nniche: ${yamlQuote(profile.niche)}\n---\n\n# Offerings & Verified Proof\n\n## Core Services, Products, or Activities\n${profile.offerings}\n\n## Key Differentiators (USP)\n${profile.usp}\n\n## Notable Projects, Highlights & Credentials\n${profile.proof_highlights || "No specific highlights listed yet — do not invent past projects or certifications."}\n`;
+  const marketing = `---\nentity_name: ${yamlQuote(name)}\ntarget_audience: ${yamlQuote(profile.target_audience)}\nprimary_cta: ${yamlQuote(profile.primary_cta)}\nchannels: ${JSON.stringify(profile.channels)}\ntone: ${JSON.stringify(profile.voice)}\n---\n\n# Audience & Marketing Campaign Brief\n\n## Target Audience\n${profile.target_audience}\n\n## Audience Pain Points & Motivations\n${profile.pain_points}\n\n## Brand Voice & Tone\n${voice.map((item) => `- ${item}`).join("\n")}\n\n## Priority Content Platforms\n${channels.map((item) => `- ${item}`).join("\n")}\n\n## Primary Call-to-Action (CTA)\n${profile.primary_cta}\n\n## Agent Guardrails (Strict Do-Nots)\n${profile.guardrails || "- Only reference facts, services and projects explicitly documented in this profile."}\n`;
+  return {
+    "INDEX.md": index,
+    "01_entity_profile.md": entity,
+    "02_offerings_and_proof.md": offerings,
+    "03_marketing_and_voice.md": marketing
+  };
+}
+async function makeZip(profile) {
+  if (typeof JSZip === "undefined") throw new Error("The ZIP library did not load. Check your internet connection and try again.");
+  const slug = slugify(profile.entity_name);
+  const folderName = `${slug}-agent-context`;
+  const zip = new JSZip();
+  const folder = zip.folder(folderName);
+  for (const [filename, contents] of Object.entries(buildMarkdown(profile))) folder.file(filename, contents);
+  const blob = await zip.generateAsync({type: "blob"});
+  return {blob, filename: `${folderName}.zip`};
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function showStatus(kind, message) {
+  statusBox.className = kind;
+  statusBox.textContent = message;
+  statusBox.style.display = "block";
+}
+function validEndpoint() {
+  if (SUBMISSION_ENDPOINT === "PASTE_APPS_SCRIPT_WEB_APP_EXEC_URL_HERE") return false;
+  try {
+    const url = new URL(SUBMISSION_ENDPOINT);
+    return url.protocol === "https:" && url.hostname === "script.google.com" && /\/exec\/?$/.test(url.pathname);
+  } catch (_) {
+    return false;
+  }
+}
 
-    <div class="drawer-btns">
-      <button class="primary" onclick="saveSettings()">Save & Fetch</button>
-      <button onclick="toggleDrawer()">Close</button>
-    </div>
-  </section>
+$("zipBtn").addEventListener("click", async () => {
+  if (!form.reportValidity()) return;
+  const button = $("zipBtn");
+  button.disabled = true;
+  try {
+    const pkg = await makeZip(readProfile());
+    downloadBlob(pkg.blob, pkg.filename);
+    showStatus("ok", "Your Markdown ZIP package has been generated and downloaded on this device. No online submission was made.");
+  } catch (error) {
+    showStatus("err", `ZIP generation failed: ${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
+});
 
-  <div class="meta">
-    <span id="statusText">Not connected</span>
-    <span id="rowCount">0 rows</span>
-  </div>
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const button = $("submitBtn");
+  button.disabled = true;
+  button.textContent = "Preparing ZIP…";
+  statusBox.style.display = "none";
+  let zipDownloaded = false;
+  try {
+    const profile = readProfile();
+    const pkg = await makeZip(profile);
+    downloadBlob(pkg.blob, pkg.filename);
+    zipDownloaded = true;
+    button.textContent = "Sending submission…";
 
-  <main id="list" class="cards">
-    <div class="empty">Tap <strong>☰</strong> to enter your Worker URL and Bearer token.</div>
-  </main>
-
-  <script>
-    const KEY_URL = "d1_dash_url";
-    const KEY_TOKEN = "d1_dash_token";
-    const KEY_CACHE = "d1_dash_cache";
-
-    const ledEl = document.getElementById("led");
-    const statusEl = document.getElementById("statusText");
-    const countEl = document.getElementById("rowCount");
-    const listEl = document.getElementById("list");
-    const drawerEl = document.getElementById("drawer");
-    const urlInput = document.getElementById("workerUrl");
-    const tokenInput = document.getElementById("apiToken");
-
-    function toggleDrawer() {
-      drawerEl.classList.toggle("open");
+    if (profile["bot-field"]) {
+      showStatus("warn", "Your Markdown ZIP package has downloaded. The online submission was not sent because the form's anti-spam check was triggered.");
+      return;
+    }
+    if (!validEndpoint()) {
+      showStatus("warn", "Your Markdown ZIP package has downloaded, but the online submission endpoint has not yet been configured. No submission was sent.");
+      return;
     }
 
-    function setLed(online, msg) {
-      ledEl.classList.toggle("online", online);
-      statusEl.textContent = msg;
-    }
-
-    function escapeHtml(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function renderRows(rows) {
-      countEl.textContent = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
-      if (!rows.length) {
-        listEl.innerHTML = `<div class="empty">Query succeeded, but 0 rows were returned.</div>`;
-        return;
+    const payload = {
+      entity_name: profile.entity_name,
+      entity_type: profile.entity_type,
+      niche: profile.niche,
+      location_reach: profile.location_reach,
+      profile_json: {
+        tagline: profile.tagline,
+        story: profile.story,
+        public_contact: profile.public_contact,
+        social_handles: profile.social_handles,
+        offerings: profile.offerings,
+        usp: profile.usp,
+        proof_highlights: profile.proof_highlights,
+        target_audience: profile.target_audience,
+        primary_cta: profile.primary_cta,
+        pain_points: profile.pain_points,
+        voice: profile.voice,
+        channels: profile.channels,
+        guardrails: profile.guardrails
       }
+    };
 
-      listEl.innerHTML = rows.map(row => {
-        const fields = Object.entries(row).map(([k, v]) => `
-          <div class="kv">
-            <div class="k">${escapeHtml(k)}</div>
-            <div class="v">${escapeHtml(typeof v === "object" && v !== null ? JSON.stringify(v) : v)}</div>
-          </div>
-        `).join("");
-        return `<article class="row-card">${fields}</article>`;
-      }).join("");
-    }
+    await fetch(SUBMISSION_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    });
 
-    function saveSettings() {
-      localStorage.setItem(KEY_URL, urlInput.value.trim());
-      localStorage.setItem(KEY_TOKEN, tokenInput.value.trim());
-      drawerEl.classList.remove("open");
-      loadRows();
-    }
-
-    async function loadRows() {
-      const url = localStorage.getItem(KEY_URL) || "";
-      const token = localStorage.getItem(KEY_TOKEN) || "";
-
-      if (!url || !token) {
-        setLed(false, "Missing URL or token");
-        drawerEl.classList.add("open");
-        return;
-      }
-
-      statusEl.textContent = "Fetching...";
-      try {
-        const res = await fetch(url, {
-          headers: { "Authorization": `Bearer ${token}` }
-        });
-
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-
-        localStorage.setItem(KEY_CACHE, JSON.stringify(data.rows));
-        setLed(true, `Live · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
-        renderRows(data.rows);
-      } catch (err) {
-        setLed(false, `Offline / Error: ${err.message}`);
-        const cached = localStorage.getItem(KEY_CACHE);
-        if (cached) {
-          renderRows(JSON.parse(cached));
-          statusEl.textContent += " (showing cached)";
-        }
-      }
-    }
-
-    // Boot
-    urlInput.value = localStorage.getItem(KEY_URL) || "";
-    tokenInput.value = localStorage.getItem(KEY_TOKEN) || "";
-    const cached = localStorage.getItem(KEY_CACHE);
-    if (cached) renderRows(JSON.parse(cached));
-    loadRows();
-  </script>
+    showStatus("warn", "Your Markdown ZIP package has downloaded, and your submission was dispatched to the directory endpoint (response confirmation is not readable in no-cors mode). Check the Submissions sheet to confirm.");
+  } catch (error) {
+    showStatus("warn", zipDownloaded
+      ? `Your Markdown ZIP package has downloaded, but online directory submission could not be dispatched. Please retry later. Details: ${error.message}`
+      : `The ZIP package could not be generated, so the submission was not sent. Details: ${error.message}`);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Download ZIP and Submit Profile";
+  }
+});
+</script>
 </body>
 </html>
